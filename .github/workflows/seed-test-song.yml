@@ -1,0 +1,38 @@
+name: Seed test song ZIP
+
+# One-time seed: copies the bundled test-song ZIP (a binary file) from
+# Dennigames into this repository, so DTX-Web is a complete standalone source.
+# Runs when this workflow file is pushed to main, and can be re-run manually.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/seed-test-song.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy quiet-horizon.zip from Dennigames
+        run: |
+          mkdir -p dist/songs
+          curl -fsSL -o dist/songs/quiet-horizon.zip \
+            https://raw.githubusercontent.com/realdenniswong/Dennigames/main/games/dtx-web/dist/songs/quiet-horizon.zip
+
+      - name: Commit seeded file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/songs/quiet-horizon.zip
+          if git diff --cached --quiet; then
+            echo "quiet-horizon.zip is already up to date."
+            exit 0
+          fi
+          git commit -m "Seed bundled test song ZIP from Dennigames"
+          git push
